@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERIK · Rammesætning</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#E55A00;--orange-d:#C44E00;--orange-light:rgba(229,90,0,0.12);
+  --bg:#181818;--card:#242424;--card2:#2D2D2D;--border:#3A3A3A;
+  --text:#F0F0F0;--muted:#999;--dim:#555;
+  --blue:#3D6B7E;--blue-d:#2E5263;
+  --green:#27AE60;--yellow:#F0A500;--red:#E74C3C;
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+header{background:#0A0A0A;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;border-bottom:3px solid var(--orange);position:sticky;top:0;z-index:200}
+.logo{font-size:1.4rem;font-weight:900;color:var(--orange);letter-spacing:-1px;text-transform:uppercase;cursor:pointer}
+.logo span{color:var(--muted);font-size:.85rem;font-weight:400;letter-spacing:0;margin-left:.6rem}
+.header-back{background:none;border:1px solid var(--border);color:var(--muted);padding:.35rem .9rem;border-radius:4px;cursor:pointer;font-size:.82rem;transition:.15s}
+.header-back:hover{border-color:var(--orange);color:var(--orange)}
+
+/* ── LAYOUT ── */
+main{max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.1rem;border-radius:4px;border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:.15s;text-decoration:none}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:var(--orange-d)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue-d)}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--muted)}.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+.btn-sm{padding:.3rem .7rem;font-size:.78rem}
+.btn-danger{background:none;border:1px solid var(--red);color:var(--red)}.btn-danger:hover{background:var(--red);color:#fff}
+
+/* ── DASHBOARD ── */
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;gap:1rem;flex-wrap:wrap}
+.dash-title{font-size:1.9rem;font-weight:800}
+.dash-sub{font-size:.88rem;color:var(--muted);margin-top:.2rem}
+
+.filter-row{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:0}
+.ftab{background:none;border:none;color:var(--muted);padding:.55rem 1rem;cursor:pointer;font-size:.88rem;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s}
+.ftab.on{color:var(--orange);border-bottom-color:var(--orange)}
+
+.search-row{display:flex;gap:.75rem;margin-bottom:1.5rem;align-items:center}
+.search-input{background:var(--card);border:1px solid var(--border);color:var(--text);padding:.5rem .9rem;border-radius:4px;font-size:.88rem;flex:1;max-width:340px}
+.search-input:focus{outline:none;border-color:var(--orange)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.1rem}
+
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:.15s;cursor:pointer}
+.pcard:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 24px rgba(229,90,0,.14)}
+.pcard.archived{opacity:.55}
+.pcard-head{padding:.9rem 1.1rem .75rem;border-bottom:1px solid var(--border)}
+.pcard-num{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.pcard-name{font-size:1.05rem;font-weight:700;margin-top:.15rem}
+.pcard-client{font-size:.8rem;color:var(--muted);margin-top:.15rem}
+.pcard-body{padding:.85rem 1.1rem}
+.prog-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.prog-label{font-size:.76rem;width:72px;flex-shrink:0}
+.prog-bar{flex:1;height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:.3s}
+.prog-fill.by{background:var(--blue)}
+.prog-fill.int{background:var(--orange)}
+.prog-pct{font-size:.76rem;color:var(--muted);width:32px;text-align:right}
+.pcard-foot{padding:.65rem 1.1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.badge{padding:.18rem .55rem;border-radius:3px;font-size:.72rem;font-weight:700}
+.badge-active{background:rgba(39,174,96,.15);color:var(--green)}
+.badge-arch{background:var(--card2);color:var(--dim)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-icon{font-size:2.8rem;opacity:.4;margin-bottom:1rem}
+.empty-title{font-size:1.15rem;font-weight:600;color:var(--text);margin-bottom:.4rem}
+.empty-text{font-size:.88rem;margin-bottom:1.25rem}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:500;padding:1rem}
+.overlay.hidden{display:none}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.75rem;width:100%;max-width:460px}
+.modal-title{font-size:1.2rem;font-weight:700;margin-bottom:1.25rem}
+.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.25rem}
+
+/* ── FORM BASICS ── */
+.fg{margin-bottom:1.1rem}
+.fl{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.4px}
+.fc{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:.55rem .75rem;border-radius:4px;font-size:.88rem;transition:.15s;font-family:inherit}
+.fc:focus{outline:none;border-color:var(--orange)}
+textarea.fc{resize:vertical;min-height:75px}
+
+/* ── PROJECT DETAIL ── */
+.crumb{font-size:.82rem;color:var(--muted);margin-bottom:.6rem}
+.crumb a{color:var(--orange);cursor:pointer;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.detail-title-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.4rem;flex-wrap:wrap}
+.detail-title{font-size:1.85rem;font-weight:800}
+.detail-meta{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-bottom:1.5rem}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+@media(max-width:720px){.detail-grid{grid-template-columns:1fr}}
+
+.scard{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.scard-head{padding:1.1rem 1.25rem}
+.scard-head.by{background:var(--blue)}
+.scard-head.int{background:var(--orange)}
+.scard-htitle{font-size:1.05rem;font-weight:700}
+.scard-hsub{font-size:.78rem;opacity:.8;margin-top:.15rem}
+.scard-body{padding:.75rem}
+.step-list{list-style:none}
+.step-li{display:flex;align-items:center;gap:.65rem;padding:.55rem .5rem;border-bottom:1px solid var(--border);cursor:pointer;border-radius:4px;transition:.1s}
+.step-li:last-child{border-bottom:none}
+.step-li:hover{background:var(--card2)}
+.step-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0}
+.dot-done{background:var(--green);color:#fff}
+.dot-part{background:var(--yellow);color:#000}
+.dot-empty{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.step-name{flex:1;font-size:.87rem}
+.step-chev{color:var(--dim);font-size:.8rem}
+.scard-foot{padding:.85rem;border-top:1px solid var(--border)}
+
+/* ── WIZARD ── */
+.wiz-wrap{max-width:880px;margin:0 auto}
+.wiz-crumb{font-size:.82rem;color:var(--muted);margin-bottom:.75rem}
+.wiz-crumb a{color:var(--orange);cursor:pointer;text-decoration:none}
+.wiz-crumb a:hover{text-decoration:underline}
+.wiz-flow-title{font-size:1.3rem;font-weight:700;margin-bottom:1rem}
+.wiz-flow-title span{color:var(--muted);font-weight:400;font-size:1rem}
+
+.wiz-tabs{display:flex;margin-bottom:1.5rem;overflow-x:auto;gap:0}
+.wtab{flex:1;min-width:0;text-align:center;padding:.6rem .4rem;background:var(--card);border:1px solid var(--border);border-right:none;cursor:pointer;transition:.15s}
+.wtab:first-child{border-radius:4px 0 0 4px}
+.wtab:last-child{border-right:1px solid var(--border);border-radius:0 4px 4px 0}
+.wtab.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.wtab.on.blue{background:var(--blue);border-color:var(--blue)}
+.wtab.done{background:rgba(39,174,96,.15);border-color:rgba(39,174,96,.3);color:var(--green)}
+.wtab-num{font-size:.9rem;font-weight:700}
+.wtab-lbl{font-size:.65rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── FORM SECTION ── */
+.fsec{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.fsec-head{padding:1.1rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+.fsec-head.by{background:var(--blue)}
+.fsec-head.int{background:var(--orange)}
+.fsec-title{font-size:1.15rem;font-weight:700}
+.fsec-body{padding:1.4rem}
+
+.with-tip{display:grid;grid-template-columns:1fr 300px;gap:1.4rem}
+@media(max-width:640px){.with-tip{grid-template-columns:1fr}}
+
+/* ── TIP BOX ── */
+.tip{background:var(--orange-light);border:1px solid rgba(229,90,0,.25);border-radius:6px;padding:.9rem;font-size:.82rem;color:var(--muted);line-height:1.6}
+.tip-hd{font-size:.72rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem}
+
+/* ── STATUS SELECTOR ── */
+.status-sel{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
+.sopt{padding:.55rem 1.1rem;border-radius:4px;border:2px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;font-size:.88rem;font-weight:600;transition:.15s}
+.sopt:hover{border-color:var(--muted);color:var(--text)}
+.sopt.s-nej{background:rgba(231,76,60,.15);border-color:var(--red);color:var(--red)}
+.sopt.s-ja{background:rgba(39,174,96,.15);border-color:var(--green);color:var(--green)}
+.sopt.s-vej{background:rgba(240,165,0,.15);border-color:var(--yellow);color:var(--yellow)}
+
+/* ── ROLES GRID ── */
+.roles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.85rem}
+.role-box{background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:.7rem}
+.role-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:.35rem}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+@media(max-width:540px){.two-col{grid-template-columns:1fr}}
+
+/* ── TAG INPUT ── */
+.tag-wrap{display:flex;flex-wrap:wrap;gap:.35rem;padding:.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;min-height:42px;cursor:text;transition:.15s}
+.tag-wrap:focus-within{border-color:var(--orange)}
+.tag{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:.18rem .5rem;border-radius:3px;font-size:.78rem;display:flex;align-items:center;gap:.3rem}
+.tag-x{cursor:pointer;color:var(--muted);font-size:.9rem;line-height:1}.tag-x:hover{color:var(--red)}
+.tag-input{border:none;background:none;color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:80px;padding:.15rem .25rem;font-family:inherit}
+
+/* ── SWOT GRID ── */
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.swot-cell{background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:.85rem}
+.swot-hd{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem}
+.swot-cell.s .swot-hd{color:var(--green)}
+.swot-cell.w .swot-hd{color:var(--red)}
+.swot-cell.o .swot-hd{color:#3498db}
+.swot-cell.t .swot-hd{color:var(--yellow)}
+
+/* ── MATRIX ── */
+.matrix-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.mcell{background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:.85rem;min-height:100px}
+.mcell-title{font-size:.82rem;font-weight:700;margin-bottom:.15rem}
+.mcell-sub{font-size:.7rem;color:var(--muted);margin-bottom:.6rem}
+
+/* ── WIZARD NAV ── */
+.wiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:1.1rem 0}
+
+/* ── UTIL ── */
+.hidden{display:none!important}
+.mt1{margin-top:.5rem}.mt2{margin-top:1rem}
+.save-hint{font-size:.75rem;color:var(--green);margin-left:.5rem;opacity:0;transition:.3s}
+.save-hint.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="nav('dashboard')">ERIK<span>Rammesætning</span></div>
+  <button class="header-back hidden" id="headerBack" onclick="navBack()">← Tilbage</button>
+</header>
+
+<main id="app"></main>
+
+<!-- New Project Modal -->
+<div class="overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <h2 class="modal-title">Nyt projekt</h2>
+    <div class="fg">
+      <label class="fl">Projektnummer</label>
+      <input class="fc" id="m-num" placeholder="f.eks. 2024-042">
+    </div>
+    <div class="fg">
+      <label class="fl">Projektnavn *</label>
+      <input class="fc" id="m-name" placeholder="Projektets navn">
+    </div>
+    <div class="fg">
+      <label class="fl">Bygherre / Kunde</label>
+      <input class="fc" id="m-client" placeholder="Kundenavn">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Annuller</button>
+      <button class="btn btn-primary" onclick="submitNewProject()">Opret projekt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const DB = 'erik_ram_v1';
+
+function loadDB(){ try{ return JSON.parse(localStorage.getItem(DB))||{projects:[]}; }catch(e){ return {projects:[]}; } }
+function saveDB(db){ localStorage.setItem(DB, JSON.stringify(db)); }
+function getProjects(){ return loadDB().projects; }
+function getProject(id){ return loadDB().projects.find(p=>p.id===id); }
+
+function saveProject(p){
+  const db = loadDB();
+  const i = db.projects.findIndex(x=>x.id===p.id);
+  if(i>=0) db.projects[i]=p; else db.projects.push(p);
+  saveDB(db);
+}
+
+function newProject(num, name, client){
+  const p = {
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2),
+    num, name, client,
+    created: new Date().toISOString(),
+    archived: false,
+    by:{
+      kontrakt:{ status:'', notes:'' },
+      org:{ bygningsejer:'', kunde:'', brugere:'', projleder:'', myndigheder:'', arkitekt:'', landskab:'', ingenioer:'', notes:'' },
+      succes:{ kundens:[], brugeres:[] },
+      int:{ gidsler:[], ressourcer:[], tilskuere:[], graa:[] },
+      swot:{ s:[], w:[], o:[], t:[] },
+      oek:{ samlet:'', ramme:'', notes:'' }
+    },
+    intern:{
+      kontrakt:{ status:'', notes:'' },
+      org:{ salg:'', kunde:'', projektejer:'', projleder:'', projektchef:'', erikpl:'', ingpl:'', landskabpl:'', entreppl:'', notes:'' },
+      succes:{ eriks:[] },
+      int:{ gidsler:[], ressourcer:[], tilskuere:[], graa:[] },
+      swot:{ s:[], w:[], o:[], t:[] },
+      honorar:{ raadgiver:'', underraadgiver:'', notes:'' }
+    }
+  };
+  saveProject(p);
+  return p;
+}
+
+// ═══════════════════════════════════════════
+// COMPLETION
+// ═══════════════════════════════════════════
+function pctBy(p){
+  const b=p.by; let n=0;
+  if(b.kontrakt.status) n++;
+  if(objHasVal(b.org)) n++;
+  if(b.succes.kundens.length||b.succes.brugeres.length) n++;
+  if(objArrHasVal(b.int)) n++;
+  if(objArrHasVal(b.swot)) n++;
+  if(b.oek.samlet||b.oek.ramme) n++;
+  return Math.round(n/6*100);
+}
+function pctInt(p){
+  const i=p.intern; let n=0;
+  if(i.kontrakt.status) n++;
+  if(objHasVal(i.org)) n++;
+  if(i.succes.eriks.length) n++;
+  if(objArrHasVal(i.int)) n++;
+  if(objArrHasVal(i.swot)) n++;
+  if(i.honorar.raadgiver||i.honorar.underraadgiver) n++;
+  return Math.round(n/6*100);
+}
+function objHasVal(o){ return Object.entries(o).some(([k,v])=>k!=='notes'&&v&&v!==''); }
+function objArrHasVal(o){ return Object.values(o).some(a=>Array.isArray(a)&&a.length>0); }
+
+function stepStatus(data){
+  if(!data) return 'empty';
+  if(typeof data==='string') return data?'done':'empty';
+  if(Array.isArray(data)) return data.length?'done':'empty';
+  if(typeof data==='object'){
+    const vals=Object.entries(data).filter(([k])=>k!=='notes');
+    const filled=vals.filter(([k,v])=>Array.isArray(v)?v.length>0:(v&&v!==''));
+    if(!filled.length) return 'empty';
+    if(filled.length>=vals.length) return 'done';
+    return 'part';
+  }
+  return 'empty';
+}
+
+// ═══════════════════════════════════════════
+// STATE / ROUTER
+// ═══════════════════════════════════════════
+let state = { view:'dashboard', pid:null, flow:null, step:0, filter:'active', search:'' };
+
+function nav(view, pid=null, flow=null, step=0){
+  state = {...state, view, pid, flow, step};
+  render();
+}
+function navBack(){
+  if(state.view==='wizard') nav('project', state.pid);
+  else nav('dashboard');
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function render(){
+  const app = document.getElementById('app');
+  const back = document.getElementById('headerBack');
+  if(state.view==='dashboard'){
+    back.classList.add('hidden');
+    app.innerHTML = renderDashboard();
+  } else if(state.view==='project'){
+    back.classList.remove('hidden');
+    app.innerHTML = renderDetail(state.pid);
+  } else if(state.view==='wizard'){
+    back.classList.remove('hidden');
+    app.innerHTML = renderWizard(state.pid, state.flow, state.step);
+  }
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const all = getProjects();
+  const active = all.filter(p=>!p.archived);
+  const archived = all.filter(p=>p.archived);
+  const shown = (state.filter==='archived'?archived:active)
+    .filter(p=>!state.search||(p.name+p.num+p.client).toLowerCase().includes(state.search.toLowerCase()));
+
+  return `
+  <div>
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Rammesætning</h1>
+        <p class="dash-sub">${active.length} aktive projekter · ${archived.length} arkiverede</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">+ Nyt projekt</button>
+    </div>
+
+    <div class="filter-row">
+      <button class="ftab ${state.filter==='active'?'on':''}" onclick="setFilter('active')">Aktive (${active.length})</button>
+      <button class="ftab ${state.filter==='archived'?'on':''}" onclick="setFilter('archived')">Arkiverede (${archived.length})</button>
+    </div>
+
+    <div class="search-row">
+      <input class="search-input" placeholder="Søg efter projekt..." value="${state.search}" oninput="setSearch(this.value)">
+    </div>
+
+    ${shown.length===0 ? renderEmpty() : `<div class="grid">${shown.map(renderCard).join('')}</div>`}
+  </div>`;
+}
+
+function renderEmpty(){
+  if(state.filter==='archived') return `<div class="empty"><div class="empty-icon">📦</div><div class="empty-title">Ingen arkiverede projekter</div><p class="empty-text">Arkiverede projekter vises her.</p></div>`;
+  return `<div class="empty"><div class="empty-icon">🏗</div><div class="empty-title">Ingen projekter endnu</div><p class="empty-text">Opret dit første projekt for at komme i gang med rammesætning.</p><button class="btn btn-primary" onclick="openModal()">+ Nyt projekt</button></div>`;
+}
+
+function renderCard(p){
+  const by=pctBy(p), it=pctInt(p);
+  const date=new Date(p.created).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'});
+  return `
+  <div class="pcard ${p.archived?'archived':''}" onclick="nav('project','${p.id}')">
+    <div class="pcard-head">
+      ${p.num?`<div class="pcard-num">${p.num}</div>`:''}
+      <div class="pcard-name">${esc(p.name)}</div>
+      ${p.client?`<div class="pcard-client">${esc(p.client)}</div>`:''}
+    </div>
+    <div class="pcard-body">
+      <div class="prog-row">
+        <span class="prog-label" style="color:var(--blue)">Bygherre</span>
+        <div class="prog-bar"><div class="prog-fill by" style="width:${by}%"></div></div>
+        <span class="prog-pct">${by}%</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label" style="color:var(--orange)">Intern</span>
+        <div class="prog-bar"><div class="prog-fill int" style="width:${it}%"></div></div>
+        <span class="prog-pct">${it}%</span>
+      </div>
+    </div>
+    <div class="pcard-foot">
+      <span class="badge ${p.archived?'badge-arch':'badge-active'}">${p.archived?'Arkiveret':'Aktiv'}</span>
+      <span style="font-size:.76rem;color:var(--muted)">${date}</span>
+      <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleArchive('${p.id}')">${p.archived?'Gendan':'Arkiver'}</button>
+    </div>
+  </div>`;
+}
+
+// ── DETAIL ──
+function renderDetail(id){
+  const p=getProject(id); if(!p) return '<p>Ikke fundet</p>';
+  const by=pctBy(p), it=pctInt(p);
+  const bySteps=[
+    {name:'Rådgiverkontrakt', data:p.by.kontrakt},
+    {name:'Organisering', data:p.by.org},
+    {name:'Succeskriterier', data:{...p.by.succes.kundens,...{x:p.by.succes.brugeres}}},
+    {name:'Interessentanalyse', data:p.by.int},
+    {name:'SWOT / Risikoanalyse', data:p.by.swot},
+    {name:'Projektøkonomi', data:p.by.oek},
+  ];
+  const intSteps=[
+    {name:'Underrådgiverkontrakter', data:p.intern.kontrakt},
+    {name:'Organisering hos ERIK', data:p.intern.org},
+    {name:'Succeskriterier for ERIK', data:{x:p.intern.succes.eriks}},
+    {name:'Interessentanalyse', data:p.intern.int},
+    {name:'SWOT / Risikoanalyse', data:p.intern.swot},
+    {name:'Rådgiverhonorar', data:p.intern.honorar},
+  ];
+
+  const stepList=(steps,flow)=>steps.map((s,i)=>{
+    const st=stepStatusDetailed(s.data);
+    return `<li class="step-li" onclick="nav('wizard','${id}','${flow}',${i})">
+      <div class="step-dot ${st==='done'?'dot-done':st==='part'?'dot-part':'dot-empty'}">${st==='done'?'✓':st==='part'?'~':i+1}</div>
+      <span class="step-name">${s.name}</span>
+      <span class="step-chev">›</span>
+    </li>`;
+  }).join('');
+
+  return `
+  <div>
+    <div class="crumb"><a onclick="nav('dashboard')">← Dashboard</a></div>
+    <div class="detail-title-row">
+      <h1 class="detail-title">${esc(p.name)}</h1>
+      <span class="badge ${p.archived?'badge-arch':'badge-active'}">${p.archived?'Arkiveret':'Aktiv'}</span>
+    </div>
+    <div class="detail-meta">
+      ${p.num?`<span>Nr: ${esc(p.num)}</span>`:''}
+      ${p.client?`<span>Bygherre: ${esc(p.client)}</span>`:''}
+      <span>${new Date(p.created).toLocaleDateString('da-DK')}</span>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toggleArchive('${id}')">${p.archived?'Gendan projekt':'Arkiver projekt'}</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProjectConfirm('${id}')">Slet</button>
+    </div>
+    <div class="detail-grid">
+      <div class="scard">
+        <div class="scard-head by"><div class="scard-htitle">Bygherre rammesætning</div><div class="scard-hsub">${by}% færdig</div></div>
+        <div class="scard-body"><ul class="step-list">${stepList(bySteps,'by')}</ul></div>
+        <div class="scard-foot"><button class="btn btn-blue" style="width:100%" onclick="nav('wizard','${id}','by',0)">${by>0?'Fortsæt':'Start'} bygherre rammesætning</button></div>
+      </div>
+      <div class="scard">
+        <div class="scard-head int"><div class="scard-htitle">Intern rammesætning (ERIK)</div><div class="scard-hsub">${it}% færdig</div></div>
+        <div class="scard-body"><ul class="step-list">${stepList(intSteps,'intern')}</ul></div>
+        <div class="scard-foot"><button class="btn btn-primary" style="width:100%" onclick="nav('wizard','${id}','intern',0)">${it>0?'Fortsæt':'Start'} intern rammesætning</button></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function stepStatusDetailed(data){
+  if(!data) return 'empty';
+  if(typeof data==='string') return data?'done':'empty';
+  if(Array.isArray(data)) return data.length?'done':'empty';
+  if(typeof data==='object'){
+    const vals=Object.entries(data).filter(([k])=>k!=='notes');
+    const filled=vals.filter(([k,v])=>Array.isArray(v)?v.length>0:(v&&v!==''));
+    if(!filled.length) return 'empty';
+    if(filled.length>=vals.length) return 'done';
+    return 'part';
+  }
+  return 'empty';
+}
+
+// ═══════════════════════════════════════════
+// WIZARD
+// ═══════════════════════════════════════════
+const BY_STEPS = ['Rådgiverkontrakt','Organisering','Succeskriterier','Interessenter','SWOT','Økonomi'];
+const INT_STEPS = ['Kontrakter','Organisering','Succeskriterier','Interessenter','SWOT','Honorar'];
+
+function renderWizard(id, flow, step){
+  const p=getProject(id); if(!p) return '';
+  const steps = flow==='by'?BY_STEPS:INT_STEPS;
+  const data = flow==='by'?p.by:p.intern;
+  const stepKeys = flow==='by'?['kontrakt','org','succes','int','swot','oek']:['kontrakt','org','succes','int','swot','honorar'];
+  const isBlue = flow==='by';
+  const colorCls = isBlue?'blue':'';
+  const colorVar = isBlue?'var(--blue)':'var(--orange)';
+  const flowLabel = flow==='by'?'Bygherre rammesætning':'Intern rammesætning (ERIK)';
+
+  const tabs = steps.map((s,i)=>{
+    const st=stepStatusDetailed(data[stepKeys[i]]);
+    let cls='';
+    if(i===step) cls=`on ${colorCls}`;
+    else if(st==='done') cls='done';
+    return `<div class="wtab ${cls}" onclick="navWiz(${i})">
+      <div class="wtab-num">${st==='done'&&i!==step?'✓':i+1}</div>
+      <div class="wtab-lbl">${s}</div>
+    </div>`;
+  }).join('');
+
+  const content = renderStepContent(p, flow, step);
+  const isFirst=step===0, isLast=step===steps.length-1;
+
+  return `
+  <div class="wiz-wrap">
+    <div class="wiz-crumb">
+      <a onclick="nav('dashboard')">Dashboard</a> ›
+      <a onclick="nav('project','${id}')">${esc(p.name)}</a> ›
+      ${flowLabel}
+    </div>
+    <div class="wiz-flow-title">${flowLabel} <span>— ${esc(p.name)}</span></div>
+    <div class="wiz-tabs">${tabs}</div>
+    ${content}
+    <div class="wiz-nav">
+      <button class="btn btn-ghost" onclick="${isFirst?`nav('project','${id}')`:`navWiz(${step-1})`}">${isFirst?'← Til projekt':'← Forrige'}</button>
+      <span style="font-size:.82rem;color:var(--muted)">Trin ${step+1} af ${steps.length}</span>
+      <button class="btn" style="background:${colorVar};color:#fff" onclick="${isLast?`nav('project','${id}')`:`navWiz(${step+1})`}">${isLast?'Færdig ✓':'Næste →'}</button>
+    </div>
+  </div>`;
+}
+
+function navWiz(step){ nav('wizard', state.pid, state.flow, step); }
+
+function renderStepContent(p, flow, step){
+  if(flow==='by'){
+    switch(step){
+      case 0: return stepByKontrakt(p);
+      case 1: return stepByOrg(p);
+      case 2: return stepBySucces(p);
+      case 3: return stepByInt(p);
+      case 4: return stepBySwot(p);
+      case 5: return stepByOek(p);
+    }
+  } else {
+    switch(step){
+      case 0: return stepIntKontrakt(p);
+      case 1: return stepIntOrg(p);
+      case 2: return stepIntSucces(p);
+      case 3: return stepIntInt(p);
+      case 4: return stepIntSwot(p);
+      case 5: return stepIntHonorar(p);
+    }
+  }
+  return '';
+}
+
+// ═══════════════════════════════════════════
+// BYGHERRE STEPS
+// ═══════════════════════════════════════════
+function stepByKontrakt(p){
+  const d=p.by.kontrakt;
+  return fsec('by','Rådgiverkontrakt på projektet',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Rådgiverkontrakt skal foreligge for skriftlig aftale.</p>
+        <div class="fg">
+          <label class="fl">Foreligger der underskrevet rådgiveraftale?</label>
+          <div class="status-sel">
+            ${sopt(d.status,'nej','Nej',`setStatus('by','kontrakt','${p.id}','nej')`)}
+            ${sopt(d.status,'ja','Ja / ikke relevant',`setStatus('by','kontrakt','${p.id}','ja')`)}
+            ${sopt(d.status,'vej','På vej',`setStatus('by','kontrakt','${p.id}','vej')`)}
+          </div>
+        </div>
+        <div class="fg mt2">
+          <label class="fl">Noter</label>
+          <textarea class="fc" id="bk-notes" onblur="saveByKontraktNotes('${p.id}')" placeholder="Tilføj noter...">${esc(d.notes)}</textarea>
+        </div>
+      </div>
+      ${tip(`1. I tilfælde af indledende arbejder uden kontrakt, skal underrådgivere med på samme vilkår.<br><br>2. Lav evt. en indledende aftale om medgået tid, indtil der er overblik over opgaven. Indledende arbejder uden kontrakt kan bekræftes med en mail til bygherren.`)}
+    </div>
+  `);
+}
+
+function stepByOrg(p){
+  const d=p.by.org;
+  const roles=[
+    ['bygningsejer','Bygningsejer'],['kunde','Kunde'],['brugere','Brugere'],
+    ['projleder','Projekteringsleder / Projektleder'],['myndigheder','Myndigheder'],
+    ['arkitekt','Arkitekt'],['landskab','Landskab'],['ingenioer','Ingeniør']
+  ];
+  return fsec('by','Organisering på projektet',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Formålet er at tydeligøre ansvar og roller. Udfyld navne for de relevante roller.</p>
+        <div class="roles-grid">
+          ${roles.map(([k,l])=>`
+            <div class="role-box">
+              <div class="role-lbl">${l}</div>
+              <input class="fc" id="byo-${k}" value="${esc(d[k])}" placeholder="Navn / organisation" onblur="saveByOrg('${p.id}')">
+            </div>`).join('')}
+        </div>
+        <div class="fg mt2">
+          <label class="fl">Kundens projektleder / Projektleder for fag / Andre</label>
+          <textarea class="fc" id="byo-notes" onblur="saveByOrg('${p.id}')" placeholder="Andre roller og noter...">${esc(d.notes)}</textarea>
+        </div>
+      </div>
+      ${tip('1. Afklar hvilken beslutningskompetence de enkelte fora/grupper har – hvem beslutter hvad?')}
+    </div>
+  `);
+}
+
+function stepBySucces(p){
+  const d=p.by.succes;
+  return fsec('by','Succeskriterier for projektet',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Formålet er at afdække projektets succeskriterier, så vi realiserer projektets værdi.</p>
+        <div class="two-col">
+          <div class="fg">
+            <label class="fl">Kundens succeskriterier</label>
+            ${tagInput('by-suc-k', d.kundens, 'by','succes','kundens',p.id)}
+          </div>
+          <div class="fg">
+            <label class="fl">Succeskriterier ved kundens kunde (fx brugere)</label>
+            ${tagInput('by-suc-b', d.brugeres, 'by','succes','brugeres',p.id)}
+          </div>
+        </div>
+      </div>
+      ${tip(`1. Har bygherren et begrundet syn på bæredygtighed – eller skal det tilføres viden?<br><br>2. Brug referencer til en tidlig afstemning af kvalitetsniveau.<br><br>3. Vurder projektets økonomiske realisme fra starten.<br><br>4. Vurder projektets tidsmæssige realisme – vær obs på lange sagsbehandlingstider ved myndigheder.<br><br>5. Hvordan er forholdet mellem <em>tid, økonomi og kvalitet</em>?`)}
+    </div>
+  `);
+}
+
+function stepByInt(p){
+  return fsec('by','Interessentanalyse for projektet', renderMatrix(p,'by'));
+}
+
+function stepBySwot(p){
+  return fsec('by','Risikoanalyse / SWOT for Projektet', renderSwot(p,'by',
+    '1. Risici kan vedrøre eks. tid, økonomi, teknik, beslutningsproces, organisation, myndigheder m.v.<br><br>2. Har vi selv viden nok? Hvilke andre parter kan vi få brug for? Inddrag de risici som kunden ser.'
+  ));
+}
+
+function stepByOek(p){
+  const d=p.by.oek;
+  return fsec('by','Projektøkonomi',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Det samlede budget omfatter den <strong>økonomiske ramme og bygherrens øvrige udgifter</strong> i forbindelse med realiseringen af byggeriet.</p>
+        <div class="two-col">
+          <div class="fg">
+            <label class="fl">Det samlede budget</label>
+            <input class="fc" id="byoek-samlet" value="${esc(d.samlet)}" placeholder="f.eks. 50 mio. kr." onblur="saveByOek('${p.id}')">
+          </div>
+          <div class="fg">
+            <label class="fl">Den økonomiske ramme</label>
+            <input class="fc" id="byoek-ramme" value="${esc(d.ramme)}" placeholder="Budget for projektering og udførelse" onblur="saveByOek('${p.id}')">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Noter</label>
+          <textarea class="fc" id="byoek-notes" onblur="saveByOek('${p.id}')" placeholder="Forudsætninger, prisindeks, moms, leverancer...">${esc(d.notes)}</textarea>
+        </div>
+      </div>
+      ${tip('1. Vær obs på de store bevægelser i prisindeks. Vær åben om budgetmæssig usikkerhed.<br><br>2. Obs på forudsætninger v. referencepriser – er det inkl. tekniske omkostninger? moms? BH leverancer? inventar? uderum? udbudsform?')}
+    </div>
+  `);
+}
+
+// ═══════════════════════════════════════════
+// INTERN STEPS
+// ═══════════════════════════════════════════
+function stepIntKontrakt(p){
+  const d=p.intern.kontrakt;
+  return fsec('int','Underrådgiverkontrakter hos ERIK',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Rådgiverkontrakt skal foreligge for skriftlig aftale.</p>
+        <div class="fg">
+          <label class="fl">Foreligger der underskrevet rådgiveraftale?</label>
+          <div class="status-sel">
+            ${sopt(d.status,'nej','Nej',`setStatus('intern','kontrakt','${p.id}','nej')`)}
+            ${sopt(d.status,'ja','Ja / ikke relevant',`setStatus('intern','kontrakt','${p.id}','ja')`)}
+            ${sopt(d.status,'vej','På vej',`setStatus('intern','kontrakt','${p.id}','vej')`)}
+          </div>
+        </div>
+        <div class="fg mt2">
+          <label class="fl">Noter</label>
+          <textarea class="fc" id="ik-notes" onblur="saveIntKontraktNotes('${p.id}')" placeholder="Tilføj noter...">${esc(d.notes)}</textarea>
+        </div>
+      </div>
+      ${tip('1. I tilfælde af indledende arbejder uden kontrakt, skal underrådgivere med på samme vilkår.<br><br>2. Lav evt. en indledende aftale om medgået tid, indtil der er overblik over opgaven.')}
+    </div>
+  `);
+}
+
+function stepIntOrg(p){
+  const d=p.intern.org;
+  const roles=[
+    ['salg','Salg'],['kunde','Kunde'],['projektejer','Projektejer'],
+    ['projleder','Projekteringsleder'],['projektchef','Projektchef'],
+    ['erikpl','ERIK-Projektleder'],['ingpl','Ing.-Projektleder'],
+    ['landskabpl','Landskab-Projektleder'],['entreppl','Entrepenør-Projektleder']
+  ];
+  return fsec('int','Organisering hos ERIK',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Formålet er at tydeligøre ansvar og roller hos ERIK.</p>
+        <div class="roles-grid">
+          ${roles.map(([k,l])=>`
+            <div class="role-box">
+              <div class="role-lbl">${l}</div>
+              <input class="fc" id="ino-${k}" value="${esc(d[k])}" placeholder="Navn" onblur="saveIntOrg('${p.id}')">
+            </div>`).join('')}
+        </div>
+        <div class="fg mt2">
+          <label class="fl">Kundens projektleder / Projektleder for fag / Andre</label>
+          <textarea class="fc" id="ino-notes" onblur="saveIntOrg('${p.id}')" placeholder="Andre roller og noter...">${esc(d.notes)}</textarea>
+        </div>
+      </div>
+      ${tip('1. Afklar hvilken beslutningskompetence de enkelte fora/grupper har – hvem beslutter hvad?')}
+    </div>
+  `);
+}
+
+function stepIntSucces(p){
+  const d=p.intern.succes;
+  return fsec('int','Succeskriterier for ERIK',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Formålet er at afdække ERIKs succeskriterier på projektet.</p>
+        <div class="fg">
+          <label class="fl">ERIKs succeskriterier</label>
+          ${tagInput('int-suc-e', d.eriks, 'intern','succes','eriks',p.id)}
+        </div>
+      </div>
+      ${tip('1. Har bygherren et begrundet syn på bæredygtighed?<br><br>2. Brug referencer til en tidlig afstemning af kvalitetsniveau.<br><br>3. Vurder projektets økonomiske realisme fra starten.<br><br>4. ERIK har et bæredygtighedsdialogværktøj i MIRO.')}
+    </div>
+  `);
+}
+
+function stepIntInt(p){
+  return fsec('int','Interessentanalyse for ERIK', renderMatrix(p,'intern'));
+}
+
+function stepIntSwot(p){
+  return fsec('int','Risikoanalyse / SWOT for ERIK', renderSwot(p,'intern',
+    '1. Risici kan vedrøre eks. tid, økonomi, teknik, beslutningsproces, organisation, myndigheder m.v.<br><br>2. Har vi selv viden nok? Hvilke andre parter kan vi få brug for?'
+  ));
+}
+
+function stepIntHonorar(p){
+  const d=p.intern.honorar;
+  return fsec('int','Rådgiverhonorar for ERIK',`
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Angiv rådgiverhonorar og underrådgiverhonorar for projektet.</p>
+        <div class="two-col">
+          <div class="fg">
+            <label class="fl">Rådgiverhonorar (ERIK)</label>
+            <input class="fc" id="ih-raad" value="${esc(d.raadgiver)}" placeholder="f.eks. 2,5 mio. kr." onblur="saveIntHonorar('${p.id}')">
+          </div>
+          <div class="fg">
+            <label class="fl">Underrådgiverhonorar</label>
+            <input class="fc" id="ih-under" value="${esc(d.underraadgiver)}" placeholder="f.eks. 800.000 kr." onblur="saveIntHonorar('${p.id}')">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">Noter</label>
+          <textarea class="fc" id="ih-notes" onblur="saveIntHonorar('${p.id}')" placeholder="Forudsætninger, prisindeks, moms...">${esc(d.notes)}</textarea>
+        </div>
+      </div>
+      ${tip('1. Vær obs på de store bevægelser i prisindeks. Vær åben om budgetmæssig usikkerhed.<br><br>2. Obs på forudsætninger v. referencepriser – er det inkl. tekniske omkostninger? moms? BH leverancer? inventar? uderum? udbudsform?')}
+    </div>
+  `);
+}
+
+// ═══════════════════════════════════════════
+// SHARED COMPONENTS
+// ═══════════════════════════════════════════
+function renderMatrix(p, flow){
+  const d = flow==='by'?p.by.int:p.intern.int;
+  const cells=[
+    {k:'gidsler',t:'GIDSLER',sub:'Konsultation / Kollaboration',axis:'Høj interesse · Lille indflydelse'},
+    {k:'ressourcer',t:'RESSOURCER',sub:'Ko-design / Kollaboration',axis:'Høj interesse · Stor indflydelse'},
+    {k:'tilskuere',t:'TILSKUERE',sub:'Kommunikation',axis:'Lav interesse · Lille indflydelse'},
+    {k:'graa',t:'"DE GRÅ"',sub:'Kommunikation / Kollaboration',axis:'Lav interesse · Stor indflydelse'},
+  ];
+  return `
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Formålet er at afdække interessenter – hvem skal involveres og hvordan kommunikeres der?</p>
+        <div class="matrix-grid">
+          ${cells.map(c=>`
+            <div class="mcell">
+              <div class="mcell-title">${c.t}</div>
+              <div class="mcell-sub">${c.sub} · <em>${c.axis}</em></div>
+              ${tagInput(`mat-${flow}-${c.k}`, d[c.k], flow,'int',c.k,p.id)}
+            </div>`).join('')}
+        </div>
+      </div>
+      ${tip('1. Kender vi bygherren i forvejen? Søg evt. baggrundsviden på personniveau.<br><br>2. Hvad er interessenternes personprofiler – hvordan skal de kommunikeres til?')}
+    </div>`;
+}
+
+function renderSwot(p, flow, tipText){
+  const d = flow==='by'?p.by.swot:p.intern.swot;
+  const cells=[
+    {k:'s',cls:'s',lbl:'Styrker',en:'Strength'},
+    {k:'w',cls:'w',lbl:'Svagheder',en:'Weaknesses'},
+    {k:'o',cls:'o',lbl:'Muligheder',en:'Opportunities'},
+    {k:'t',cls:'t',lbl:'Trusler',en:'Threats'},
+  ];
+  return `
+    <div class="with-tip">
+      <div>
+        <p style="font-size:.87rem;color:var(--muted);margin-bottom:1rem">Formålet er at afdække styrker, muligheder, svagheder og trusler for projektet.</p>
+        <div class="swot-grid">
+          ${cells.map(c=>`
+            <div class="swot-cell ${c.cls}">
+              <div class="swot-hd">${c.lbl} <span style="font-weight:400;opacity:.6;font-size:.68rem">${c.en}</span></div>
+              ${tagInput(`swot-${flow}-${c.k}`, d[c.k], flow,'swot',c.k,p.id)}
+            </div>`).join('')}
+        </div>
+      </div>
+      ${tip(tipText)}
+    </div>`;
+}
+
+function tagInput(elId, tags, flow, section, field, pid){
+  const tagsHtml = tags.map((t,i)=>
+    `<span class="tag">${esc(t)}<span class="tag-x" onclick="removeTag('${flow}','${section}','${field}','${pid}',${i})">×</span></span>`
+  ).join('');
+  return `<div class="tag-wrap" onclick="document.getElementById('${elId}').focus()">
+    ${tagsHtml}
+    <input class="tag-input" id="${elId}" placeholder="Skriv og tryk Enter…" onkeydown="addTag(event,'${flow}','${section}','${field}','${pid}')">
+  </div>`;
+}
+
+function fsec(cls, title, body){
+  return `<div class="fsec"><div class="fsec-head ${cls}"><span class="fsec-title">${title}</span></div><div class="fsec-body">${body}</div></div>`;
+}
+
+function tip(html){
+  return `<div class="tip"><div class="tip-hd">Et godt råd</div>${html}</div>`;
+}
+
+function sopt(current, val, label, onclick){
+  const selCls = current===val ? (val==='nej'?'s-nej':val==='ja'?'s-ja':'s-vej') : '';
+  return `<button class="sopt ${selCls}" onclick="${onclick}">${label}</button>`;
+}
+
+// ═══════════════════════════════════════════
+// SAVE ACTIONS
+// ═══════════════════════════════════════════
+function setStatus(flow, section, pid, val){
+  const p=getProject(pid);
+  p[flow][section].status=val;
+  saveProject(p); render();
+}
+
+function saveByKontraktNotes(pid){
+  const p=getProject(pid); p.by.kontrakt.notes=v('bk-notes'); saveProject(p);
+}
+function saveIntKontraktNotes(pid){
+  const p=getProject(pid); p.intern.kontrakt.notes=v('ik-notes'); saveProject(p);
+}
+
+function saveByOrg(pid){
+  const p=getProject(pid);
+  ['bygningsejer','kunde','brugere','projleder','myndigheder','arkitekt','landskab','ingenioer'].forEach(k=>{
+    const el=document.getElementById('byo-'+k); if(el) p.by.org[k]=el.value;
+  });
+  const n=document.getElementById('byo-notes'); if(n) p.by.org.notes=n.value;
+  saveProject(p);
+}
+function saveIntOrg(pid){
+  const p=getProject(pid);
+  ['salg','kunde','projektejer','projleder','projektchef','erikpl','ingpl','landskabpl','entreppl'].forEach(k=>{
+    const el=document.getElementById('ino-'+k); if(el) p.intern.org[k]=el.value;
+  });
+  const n=document.getElementById('ino-notes'); if(n) p.intern.org.notes=n.value;
+  saveProject(p);
+}
+
+function saveByOek(pid){
+  const p=getProject(pid);
+  p.by.oek.samlet=v('byoek-samlet');
+  p.by.oek.ramme=v('byoek-ramme');
+  p.by.oek.notes=v('byoek-notes');
+  saveProject(p);
+}
+function saveIntHonorar(pid){
+  const p=getProject(pid);
+  p.intern.honorar.raadgiver=v('ih-raad');
+  p.intern.honorar.underraadgiver=v('ih-under');
+  p.intern.honorar.notes=v('ih-notes');
+  saveProject(p);
+}
+
+function addTag(event, flow, section, field, pid){
+  if(event.key!=='Enter') return;
+  event.preventDefault();
+  const inp=event.target; const val=inp.value.trim(); if(!val) return;
+  const p=getProject(pid);
+  if(section==='succes'){
+    p[flow][section][field].push(val);
+  } else {
+    p[flow][section][field].push(val);
+  }
+  saveProject(p);
+  const scroll=window.scrollY;
+  render();
+  window.scrollTo(0,scroll);
+}
+
+function removeTag(flow, section, field, pid, idx){
+  const p=getProject(pid);
+  p[flow][section][field].splice(idx,1);
+  saveProject(p);
+  const scroll=window.scrollY;
+  render();
+  window.scrollTo(0,scroll);
+}
+
+// ═══════════════════════════════════════════
+// MISC ACTIONS
+// ═══════════════════════════════════════════
+function toggleArchive(id){
+  const p=getProject(id); p.archived=!p.archived; saveProject(p); render();
+}
+
+function deleteProjectConfirm(id){
+  const p=getProject(id);
+  if(!confirm(`Slet projektet "${p.name}"? Dette kan ikke fortrydes.`)) return;
+  const db=loadDB();
+  db.projects=db.projects.filter(x=>x.id!==id);
+  saveDB(db);
+  nav('dashboard');
+}
+
+function setFilter(f){ state.filter=f; render(); }
+function setSearch(q){ state.search=q; render(); }
+
+// ── MODAL ──
+function openModal(){
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('m-name').focus(),40);
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.add('hidden');
+  ['m-num','m-name','m-client'].forEach(id=>{ document.getElementById(id).value=''; });
+}
+function submitNewProject(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){ document.getElementById('m-name').focus(); return; }
+  const num=document.getElementById('m-num').value.trim();
+  const client=document.getElementById('m-client').value.trim();
+  const p=newProject(num,name,client);
+  closeModal();
+  nav('project',p.id);
+}
+
+// ── UTIL ──
+function v(id){ const el=document.getElementById(id); return el?el.value:''; }
+function esc(s){ if(!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── KEYBOARD ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+  if(e.key==='Enter'){
+    const o=document.getElementById('modalOverlay');
+    if(!o.classList.contains('hidden')&&['m-num','m-name','m-client'].includes(document.activeElement?.id)){
+      submitNewProject();
+    }
+  }
+});
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
